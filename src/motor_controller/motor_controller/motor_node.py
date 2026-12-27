@@ -19,14 +19,14 @@ class MotorController(Node):
         # MOTOR DRIVER GPIO (BCM)
         # ==================================
 
-        self.ENA = 13
+        self.ENA = 13    # Inverted the pins to fix the robot moving direction , actulal pins are flipped.   
         self.ENB = 12
 
-        self.IN1 = 22
-        self.IN2 = 23
+        self.IN1 = 23
+        self.IN2 = 22
 
-        self.IN3 = 24
-        self.IN4 = 25
+        self.IN3 = 25
+        self.IN4 = 24
 
         # ==================================
         # ENCODER GPIO (BCM)
