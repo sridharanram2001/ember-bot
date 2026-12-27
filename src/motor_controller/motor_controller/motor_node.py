@@ -22,11 +22,11 @@ class MotorController(Node):
         self.ENA = 13    # Inverted the pins to fix the robot moving direction , actulal pins are flipped.   
         self.ENB = 12
 
-        self.IN1 = 23
-        self.IN2 = 22
+        self.IN1 = 22
+        self.IN2 = 23
 
-        self.IN3 = 25
-        self.IN4 = 24
+        self.IN3 = 24
+        self.IN4 = 25
 
         # ==================================
         # ENCODER GPIO (BCM)
@@ -296,17 +296,15 @@ class MotorController(Node):
 
             return
 
-        # Forward
+        # Forward (reversed direction)
         if speed > 0:
-
-            lgpio.gpio_write(self.chip, in1, 1)
-            lgpio.gpio_write(self.chip, in2, 0)
-
-        # Reverse
-        else:
-
             lgpio.gpio_write(self.chip, in1, 0)
             lgpio.gpio_write(self.chip, in2, 1)
+
+            # Reverse (reversed direction)
+        else:
+            lgpio.gpio_write(self.chip, in1, 1)
+            lgpio.gpio_write(self.chip, in2, 0)
 
         duty = abs(speed)
 
