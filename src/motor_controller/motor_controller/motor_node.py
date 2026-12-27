@@ -32,25 +32,33 @@ class MotorController(Node):
         # ENCODER GPIO (BCM)
         # ==================================
 
-        # Left motor encoder
+        # Left track motor encoder
         self.ENC1_A = 17
         self.ENC1_B = 27
 
-        # Right motor encoder
+        # Right track motor encoder
         self.ENC2_A = 16
         self.ENC2_B = 20
 
         # ==================================
-        # ROBOT PARAMETERS
+        # TRACKED ROBOT PARAMETERS
         # ==================================
-
-        self.WHEEL_RADIUS = 0.033
-        self.WHEEL_BASE = 0.16
+        # Differential/skid-steer model:
+        # one motor + encoder drives the left track, and one drives
+        # the right track. These are effective dimensions and should
+        # be measured/calibrated on the actual robot.
+        #
+        # DRIVE_SPROCKET_RADIUS: effective radius at the track drive sprocket (m)
+        # TRACK_WIDTH: distance between the centerlines of the two tracks (m)
+        self.DRIVE_SPROCKET_RADIUS = 0.050   # 50 mm sprocket radius
+        self.TRACK_WIDTH = 0.090            # 90 mm: center-to-center distance between tracks (m)
+                                               # The 40 mm track belt width is a separate dimension.
 
         self.MAX_PWM = 100.0
 
-        # Maximum wheel angular velocity
-        self.MAX_WHEEL_SPEED = 15.0
+        # Maximum drive-sprocket angular velocity (rad/s).
+        # Tune this so 100% PWM corresponds to a safe measured speed.
+        self.MAX_SPROCKET_ANGULAR_SPEED = 15.0
 
         self.PWM_FREQUENCY = 1000
 
@@ -168,7 +176,7 @@ class MotorController(Node):
         )
 
         self.get_logger().info(
-            'ROS 2 Two Motor Controller Started'
+            'ROS 2 Two-Track Skid-Steer Controller Started'
         )
 
         self.get_logger().info(
@@ -320,30 +328,30 @@ class MotorController(Node):
         linear = msg.linear.x
         angular = msg.angular.z
 
-        # Differential drive equations
+        # Differential/skid-steer track velocity equations
 
         left_velocity = (
-            linear - angular * self.WHEEL_BASE / 2.0
+            linear - angular * self.TRACK_WIDTH / 2.0
         )
 
         right_velocity = (
-            linear + angular * self.WHEEL_BASE / 2.0
+            linear + angular * self.TRACK_WIDTH / 2.0
         )
 
-        # Convert to wheel angular velocity
+        # Convert track linear velocity to drive-sprocket angular velocity
 
-        left_speed = left_velocity / self.WHEEL_RADIUS
+        left_speed = left_velocity / self.DRIVE_SPROCKET_RADIUS
 
-        right_speed = right_velocity / self.WHEEL_RADIUS
+        right_speed = right_velocity / self.DRIVE_SPROCKET_RADIUS
 
         # Convert to PWM
 
         left_pwm = (
-            left_speed / self.MAX_WHEEL_SPEED
+            left_speed / self.MAX_SPROCKET_ANGULAR_SPEED
         ) * self.MAX_PWM
 
         right_pwm = (
-            right_speed / self.MAX_WHEEL_SPEED
+            right_speed / self.MAX_SPROCKET_ANGULAR_SPEED
         ) * self.MAX_PWM
 
         # Preserve the left/right speed ratio
@@ -359,7 +367,7 @@ class MotorController(Node):
             left_pwm *= scale
             right_pwm *= scale
 
-        # Left motor
+        # Left track motor
 
         self.set_motor(
             self.ENA,
@@ -368,7 +376,7 @@ class MotorController(Node):
             left_pwm
         )
 
-        # Right motor
+        # Right track motor
 
         self.set_motor(
             self.ENB,
