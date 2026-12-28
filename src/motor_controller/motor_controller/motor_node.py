@@ -409,9 +409,8 @@ class MotorController(Node):
             left_ticks,
             right_ticks
         ]
-
         self.encoder_publisher.publish(msg)
-
+	self.get_logger().info( f"Left: {left_ticks}, Right: {right_ticks}, " f"Invalid: {self.encoder1_invalid}, {self.encoder2_invalid}")
     # =====================================================
     # CLEANUP
     # =====================================================
